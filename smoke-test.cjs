@@ -5,8 +5,8 @@ const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const fakeRoot = {innerHTML:'',addEventListener(){}};
 const sandbox = {document:{getElementById(){return fakeRoot}},console};
-vm.runInNewContext(script.replace(/render\(\);\s*\}\)\(\);\s*$/, 'render(); globalThis.testData={D,states,saddleSteps,saddleSequence,diagram,bendFit,fitCard,show}; })();'), sandbox);
-const {D,states,saddleSteps,saddleSequence,diagram,bendFit,fitCard,show}=sandbox.testData;
+vm.runInNewContext(script.replace(/render\(\);\s*\}\)\(\);\s*$/, 'render(); globalThis.testData={D,states,saddleSteps,saddleSequence,diagram,bendFit,fitCard,show,applyBendSize}; })();'), sandbox);
+const {D,states,saddleSteps,saddleSequence,diagram,bendFit,fitCard,show,applyBendSize}=sandbox.testData;
 assert.equal(D.length,15);
 for (const d of D) {
   const result=d[4](states[d[0]]);
@@ -22,7 +22,7 @@ for (const [kind,count] of [['s3',3],['s4',4]]) {
 }
 const handlers={};
 const tileArea={innerHTML:''};
-const navRoot={innerHTML:'',addEventListener(type,fn){handlers[type]=fn},querySelector(s){assert.equal(s,'#tiles');return tileArea}};
+const navRoot={innerHTML:'',addEventListener(type,fn){handlers[type]=fn},querySelector(s){if(s==='#tiles')return tileArea;if(s==='#results')return {innerHTML:''};if(s==='[data-field="minGap"]'||s==='[data-save]')return null;throw Error('Unexpected DOM selector '+s)}};
 const navBox={document:{getElementById(){return navRoot}},console};
 vm.runInNewContext(script,navBox);
 assert.equal((navRoot.innerHTML.match(/class="tool-tile"/g)||[]).length,15);
@@ -139,3 +139,32 @@ for(const radius of ['',0,-1,'foo','Infinity'])assert.throws(()=>bend[4]({...bas
 for(const minGap of ['0','-1','foo','Infinity'])assert.throws(()=>bend[4]({...baseFit,minGap}));
 assert.equal(bend[4]({...baseFit,kind:'stub'}).fit,undefined);
 console.log('PASS feasibility: exact 2-inch 3/4 EMT case, theoretical minimum, unknown/checked/blocked tool limits, alternate angles and radii, offsets/four-bend, malformed inputs and blocked-step suppression');
+
+// Size selection controls the actual take-up/radius across all bend types.
+const cases=[['1/2',5,4.1875],['3/4',6,5.125],['1',8,6.5],['1-1/4',11,9.625]];
+for(const [size,take,radius] of cases){
+ const p={...states.bend,minGap:'5',take:'99',radius:'99'};
+ applyBendSize(p,size);
+ assert.equal(Number(p.take),take);assert.equal(Number(p.radius),radius);
+ assert.equal(p.minGap,'');
+ const stub=bend[4]({...p,kind:'stub',end:'24'});
+ assert.equal(stub.diagram.marks[0],24-take);
+ assert.equal(stub.m.find(([k])=>k==='Take-up')[1],take+' in');
+ const custom=bend[4]({...p,kind:'stub',end:'24',take:String(take+0.25)});
+ assert.equal(custom.diagram.marks[0],24-take-0.25);
+ const offset=bend[4]({...p,kind:'offset',rise:'6'});
+ assert.equal(offset.fit.radius,radius);
+}
+assert.throws(()=>applyBendSize({...states.bend},'2'));
+assert.throws(()=>bend[4]({...states.bend,kind:'stub',end:'4',take:'5'}));
+handlers.click({target:{closest(){return {dataset:{go:'bend'}}}}});
+assert.ok(navRoot.innerHTML.indexOf('data-field="emt"')<navRoot.innerHTML.indexOf('data-field="kind"'));
+handlers.input({target:{dataset:{field:'kind'},value:'stub',tagName:'SELECT'}});
+for(const [size,take] of cases){
+ handlers.input({target:{dataset:{field:'emt'},value:size,tagName:'SELECT'}});
+ assert.match(navRoot.innerHTML,new RegExp('data-field="take"[^>]*value="'+take+'"'));
+ assert.ok(navRoot.innerHTML.includes('data-field="emt"'));
+}
+handlers.input({target:{dataset:{field:'kind'},value:'offset',tagName:'SELECT'}});
+assert.match(navRoot.innerHTML,/data-field="radius"[^>]*value="9.625"/);
+console.log('PASS all four EMT sizes: correct radius and automatic 90° reference take-up, custom override, stub/offset UI and size switching');
