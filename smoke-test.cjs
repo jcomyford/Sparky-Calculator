@@ -5,8 +5,8 @@ const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const fakeRoot = {innerHTML:'',addEventListener(){}};
 const sandbox = {document:{getElementById(){return fakeRoot}},console};
-vm.runInNewContext(script.replace(/render\(\);\s*\}\)\(\);\s*$/, 'render(); globalThis.testData={D,states}; })();'), sandbox);
-const {D,states}=sandbox.testData;
+vm.runInNewContext(script.replace(/render\(\);\s*\}\)\(\);\s*$/, 'render(); globalThis.testData={D,states,saddleSteps,saddleSequence,diagram}; })();'), sandbox);
+const {D,states,saddleSteps,saddleSequence,diagram}=sandbox.testData;
 assert.equal(D.length,15);
 for (const d of D) {
   const result=d[4](states[d[0]]);
@@ -72,3 +72,39 @@ assert.ok(navRoot.innerHTML.includes('Circuit 1 · Phase A'));
 handlers.click(button('data-reset'));
 assert.ok(navRoot.innerHTML.includes('data-field="circuit"'));
 console.log('PASS 999 circuit positions (both voltage patterns), invalid-input boundaries, two-color chart, search, calculate and reset');
+
+
+// Saddle text instructions: mark position vs bending order, chosen angles and
+// hand-bender orientation guidance, without images or changing arithmetic.
+for(const side of ['Left','Right']){
+ for(const center of ['45','60']){
+  const r=bend[4]({...states.bend,kind:'s3',side,center});
+  const steps=saddleSteps(r.diagram);
+  assert.equal(steps.map(x=>x.mark).join(','),'2,1,3');
+  assert.equal(steps.map(x=>x.angle).join(','),[Number(center),Number(center)/2,Number(center)/2].join(','));
+  assert.match(steps[0].symbol,/center saddle/);
+  assert.equal(steps[1].symbol,'Arrow');assert.equal(steps[2].symbol,'Arrow');
+  assert.match(steps[2].action,/end-for-end/);
+  assert.ok(saddleSequence(r.diagram).includes('measuring end ('+side+')'));
+  assert.match(diagram(r.diagram),/Bending sequence/);
+ }
+ for(const angle of ['22.5','30','45','60']){
+  const r=bend[4]({...states.bend,kind:'s4',side,angle});
+  const steps=saddleSteps(r.diagram);
+  assert.equal(steps.map(x=>x.mark).join(','),'1,2,3,4');
+  assert.ok(steps.every(x=>x.angle===Number(angle)&&x.symbol==='Arrow'));
+  assert.equal(steps[0].part,'Offset 1 · Rise');assert.equal(steps[2].part,'Offset 2 · Return');
+  assert.match(saddleSequence(r.diagram),/Offset 2 · Return/);
+ }
+}
+const three=bend[4]({...states.bend,kind:'s3',center:'45'});
+assert.equal(three.diagram.marks.join(','),'10.125,25.125,40.125');
+const four=bend[4]({...states.bend,kind:'s4',angle:'30'});
+assert.equal(four.diagram.marks.join(','),'13.5,25.5,37.5,49.5');
+for(const kind of ['offset','stub'])assert.equal(saddleSequence(bend[4]({...states.bend,kind}).diagram),'');
+assert.match(saddleSequence(three.diagram),/M2 · 45° center saddle notch · 45°/);
+assert.match(saddleSequence(three.diagram),/M1 · Arrow · 22.5°/);
+assert.match(saddleSequence(three.diagram),/M3 · Arrow · 22.5°/);
+assert.ok(!saddleSequence(three.diagram).includes('<img'));
+assert.ok(!saddleSequence(four.diagram).includes('<img'));
+console.log('PASS saddle text steps: both measuring ends, 45°/60° three-bend, all four-bend angles, existing mark values, no bender images');

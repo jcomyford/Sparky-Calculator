@@ -1,4 +1,4 @@
-# Sparky Calculator — v1.3 prototype checkpoint
+# Sparky Calculator — v1.4 prototype checkpoint
 
 Updated December 31, 2026. Original mobile-first electrician toolbox, using the agreed blue, light-gray and black palette. The selected logo concept is a blue multimeter; the prototype uses a simplified rendition.
 
@@ -8,7 +8,7 @@ Open `index.html` in a modern browser. No dependencies, account, network connect
 
 ## Approved homepage
 
-The owner approved the refined Organized Toolbox design on December 27, 2026. It uses a charcoal-to-blue header, multimeter mark, four category cards, large blue icons, search and functional navigation. Existing 14 calculators are preserved. v1.3 adds the Wire Color Chart. The mockup settings icon is deferred until a real settings screen exists. Home icons are from Lucide (license included).
+The owner approved the refined Organized Toolbox design on December 27, 2026. It uses a charcoal-to-blue header, multimeter mark, four category cards, large blue icons, search and functional navigation. Existing 15 calculators are preserved, including the v1.3 Wire Color Chart. v1.4 adds concise text-only three-/four-bend saddle sequence cards below the existing schematic. Mark numbers retain measuring-end order; step numbers describe bending order. Three-bend starts at M2; four-bend groups two offsets. The mockup settings icon is deferred until a real settings screen exists. Home icons are from Lucide (license included).
 
 ## Current scope
 
@@ -24,9 +24,13 @@ This is an exploratory prototype, not an approved electrical design tool. Calcul
 
 ## Smoke tests
 
-Run `node smoke-test.cjs` (Node.js required only for testing). These tests exercise default calculations, saddle examples, all 15 navigation routes, and all 999 circuit positions for both wire-color systems, invalid inputs, chart, Calculate and Reset. Browser/physical Android testing is still pending; the installed Chromium executable is unavailable in the test environment. The test suite does not certify electrical code compliance.
+Run `node smoke-test.cjs` (Node.js required only for testing). These tests exercise default calculations, saddle examples, all 15 navigation routes, and all 999 circuit positions for both wire-color systems, invalid inputs, chart, Calculate and Reset. Browser/physical Android testing is still pending; the installed Chromium executable is unavailable in the test environment. The test suite also checks ordered saddle sequence, symbol, selected angles, both measuring ends and no bender images; it does not certify electrical code compliance or actual bending accuracy.
 
 ## Wire color reference
 
 Common three-phase wye color convention: [OSHA electrical standard final rule](https://www.osha.gov/laws-regs/federalregister/2007-02-14); conventional odd/even circuit numbering: [Schneider Electric panelboard reference](https://www.se.com/us/en/faqs/FA102254/). The calculator assumes positions 1 and 2 are phase A, 3 and 4 phase B, 5 and 6 phase C, repeating. Verify panel equipment labeling and actual site color scheme. No high-leg delta, split phase, alternate phasing or nonstandard numbering support.
 
+
+## Bending sequence reference
+
+The beta hand-bender sequence is based on common field methods, with reference to the [Klein conduit bender guide](https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/ConduitBenderGuide.pdf) and [IDEAL hand conduit bender guide](https://stage.idealind.com/content/dam/electrical/assets/ToolsSupplies/Electrical%20Tools/Hand%20Benders/BenderBoot/conduit-bender-guide.pdf). Manufacturer marking geometry and handling differ. The four-bend guide describes two opposing offsets, with bend-direction relationships and approximate measurement positions; no equipment-specific instruction is asserted. The actual bender and finished dimensions must be checked through supervised physical trial before relying on the results. v1.4 does not change calculation formulas.
