@@ -1,4 +1,4 @@
-# Sparky Calculator — v1.4 prototype checkpoint
+# Sparky Calculator — v1.5 prototype checkpoint
 
 Updated December 31, 2026. Original mobile-first electrician toolbox, using the agreed blue, light-gray and black palette. The selected logo concept is a blue multimeter; the prototype uses a simplified rendition.
 
@@ -8,7 +8,7 @@ Open `index.html` in a modern browser. No dependencies, account, network connect
 
 ## Approved homepage
 
-The owner approved the refined Organized Toolbox design on December 27, 2026. It uses a charcoal-to-blue header, multimeter mark, four category cards, large blue icons, search and functional navigation. Existing 15 calculators are preserved, including the v1.3 Wire Color Chart. v1.4 adds concise text-only three-/four-bend saddle sequence cards below the existing schematic. Mark numbers retain measuring-end order; step numbers describe bending order. Three-bend starts at M2; four-bend groups two offsets. The mockup settings icon is deferred until a real settings screen exists. Home icons are from Lucide (license included).
+The owner approved the refined Organized Toolbox design on December 27, 2026. It uses a charcoal-to-blue header, multimeter mark, four category cards, large blue icons, search and functional navigation. Existing 15 calculators are preserved, including the v1.3 Wire Color Chart. v1.4 adds concise text-only three-/four-bend saddle sequence cards below the existing schematic. v1.5 adds bend-feasibility checks without changing existing marking formulas. Mark numbers retain measuring-end order; step numbers describe bending order. Three-bend starts at M2; four-bend groups two offsets. The mockup settings icon is deferred until a real settings screen exists. Home icons are from Lucide (license included).
 
 ## Current scope
 
@@ -34,3 +34,9 @@ Common three-phase wye color convention: [OSHA electrical standard final rule](h
 ## Bending sequence reference
 
 The beta hand-bender sequence is based on common field methods, with reference to the [Klein conduit bender guide](https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/ConduitBenderGuide.pdf) and [IDEAL hand conduit bender guide](https://stage.idealind.com/content/dam/electrical/assets/ToolsSupplies/Electrical%20Tools/Hand%20Benders/BenderBoot/conduit-bender-guide.pdf). Manufacturer marking geometry and handling differ. The four-bend guide describes two opposing offsets, with bend-direction relationships and approximate measurement positions; no equipment-specific instruction is asserted. The actual bender and finished dimensions must be checked through supervised physical trial before relying on the results. v1.4 does not change calculation formulas.
+
+## v1.5 bend feasibility
+
+The selected EMT size pre-fills a nominal Greenlee Site-Rite reference centerline radius; edit to match the actual bender. For two tangent opposing circular arcs of radius R and outer angle θ, the necessary geometric rise is H_min = 2R(1 − cos θ). For a three-bend saddle, θ is half the center bend. The short straight between tangencies can be nonnegative only if required centerline rise ≥ H_min. This is a necessary ideal geometry condition, not proof of physical bender clearance. The optional minimum mark gap must be verified for the same actual bender, chosen angle, marking references and bend sequence. Enter the largest applicable tested minimum among adjacent pairs. Compare it to the shortest calculated adjacent mark gap; no universal shoe spacing is fabricated. A missing minimum remains amber (geometric condition fits; tool clearance not verified). Geometry or measured spacing failure is red and withholds operational marking steps. An entered limit met is conditional only. At an exact limit, the result remains amber. Stub-ups still use manufacturer-specific take-up and are not classified by the equal-radius offset formula. Existing field mark calculations are unchanged.
+
+Verified reference examples: [Greenlee 841A, 3/4 EMT radius 5-1/8 in](https://www.greenlee.com/us/en/benderhand---3-4-emt--1-2-rigid-841a); [Greenlee Site-Rite instruction manual, nominal reference radius table](https://cdn.greenlee.com/resources/media?key=1adba548-f1d2-43d2-bf44-fe4b89a8b579&languageCode=en&type=document); [Klein 3-bend saddle guide, 2-inch rise and 60° center = 4-inch mark spacing](https://data.kleintools.com/sites/all/product_assets/documents/instructions/klein/ConduitBenderGuide.pdf). For 5.125-inch R and 30° returns, H_min is approximately 1.373 inches; 2-inch rise passes geometry and 4-inch gap must be evaluated against actual tool clearance. Verify with supervised practice bends; no field installation approval.

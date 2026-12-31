@@ -5,8 +5,8 @@ const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const fakeRoot = {innerHTML:'',addEventListener(){}};
 const sandbox = {document:{getElementById(){return fakeRoot}},console};
-vm.runInNewContext(script.replace(/render\(\);\s*\}\)\(\);\s*$/, 'render(); globalThis.testData={D,states,saddleSteps,saddleSequence,diagram}; })();'), sandbox);
-const {D,states,saddleSteps,saddleSequence,diagram}=sandbox.testData;
+vm.runInNewContext(script.replace(/render\(\);\s*\}\)\(\);\s*$/, 'render(); globalThis.testData={D,states,saddleSteps,saddleSequence,diagram,bendFit,fitCard,show}; })();'), sandbox);
+const {D,states,saddleSteps,saddleSequence,diagram,bendFit,fitCard,show}=sandbox.testData;
 assert.equal(D.length,15);
 for (const d of D) {
   const result=d[4](states[d[0]]);
@@ -108,3 +108,34 @@ assert.match(saddleSequence(three.diagram),/M3 · Arrow · 22.5°/);
 assert.ok(!saddleSequence(three.diagram).includes('<img'));
 assert.ok(!saddleSequence(four.diagram).includes('<img'));
 console.log('PASS saddle text steps: both measuring ends, 45°/60° three-bend, all four-bend angles, existing mark values, no bender images');
+
+const baseFit={...states.bend,kind:'s3',center:'60',rise:'2',end:'24',emt:'3/4',radius:'5.125',minGap:''};
+const example=bend[4](baseFit);
+assert.equal(example.fit.gap,4);
+assert.ok(Math.abs(example.fit.minRise-1.3732396112105034)<0.00001);
+assert.equal(example.fit.state,'unverified');
+assert.equal(example.fit.geometryFail,false);
+assert.match(show(example),/TOOL CLEARANCE NOT VERIFIED/);
+assert.match(show(example),/Bending sequence/);
+const gapFail=bend[4]({...baseFit,minGap:'5'});
+assert.equal(gapFail.fit.spacingFail,true);
+assert.equal(gapFail.fit.blocked,true);
+assert.match(show(gapFail),/MARKS TOO CLOSE/);
+assert.ok(!show(gapFail).includes('Bending sequence'));
+const radiusFail=bend[4]({...baseFit,rise:'1'});
+assert.equal(radiusFail.fit.geometryFail,true);
+assert.equal(radiusFail.fit.blocked,true);
+assert.match(show(radiusFail),/NOT POSSIBLE/);
+assert.ok(!show(radiusFail).includes('Bending sequence'));
+assert.equal(bend[4]({...baseFit,minGap:'3.5'}).fit.state,'checked');
+assert.equal(bend[4]({...baseFit,minGap:'4'}).fit.state,'unverified');
+assert.equal(bend[4]({...baseFit,radius:'8'}).fit.geometryFail,true);
+assert.equal(bend[4]({...baseFit,center:'45',rise:'1'}).fit.geometryFail,false);
+for(const kind of ['offset','s4']){
+ assert.equal(bend[4]({...baseFit,kind,angle:'30',rise:'1'}).fit.geometryFail,true);
+ assert.equal(bend[4]({...baseFit,kind,angle:'30',rise:'3'}).fit.geometryFail,false);
+}
+for(const radius of ['',0,-1,'foo','Infinity'])assert.throws(()=>bend[4]({...baseFit,radius}));
+for(const minGap of ['0','-1','foo','Infinity'])assert.throws(()=>bend[4]({...baseFit,minGap}));
+assert.equal(bend[4]({...baseFit,kind:'stub'}).fit,undefined);
+console.log('PASS feasibility: exact 2-inch 3/4 EMT case, theoretical minimum, unknown/checked/blocked tool limits, alternate angles and radii, offsets/four-bend, malformed inputs and blocked-step suppression');
